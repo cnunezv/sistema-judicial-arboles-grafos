@@ -5,21 +5,27 @@ package judicial.modelo;
  * un distrito contiene juzgados, un juzgado contiene procesos, y así hasta los documentos.
  */
 public enum TipoElemento {
-    DISTRITO("Distrito judicial"),
-    JUZGADO("Juzgado"),
-    PROCESO("Proceso"),
-    EXPEDIENTE("Expediente"),
-    ACTUACION("Actuación"),
-    DOCUMENTO("Documento");
+    DISTRITO("Distrito judicial", "distritos judiciales"),
+    JUZGADO("Juzgado", "juzgados"),
+    PROCESO("Proceso", "procesos"),
+    EXPEDIENTE("Expediente", "expedientes"),
+    ACTUACION("Actuación", "actuaciones"),
+    DOCUMENTO("Documento", "documentos");
 
     private final String descripcion;
+    private final String plural;
 
-    TipoElemento(String descripcion) {
+    TipoElemento(String descripcion, String plural) {
         this.descripcion = descripcion;
+        this.plural = plural;
     }
 
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public String getPlural() {
+        return plural;
     }
 
     /** Un elemento solo puede contener elementos del nivel inmediatamente inferior. */

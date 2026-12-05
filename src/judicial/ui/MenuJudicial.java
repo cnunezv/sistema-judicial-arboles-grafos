@@ -107,7 +107,7 @@ public class MenuJudicial {
         System.out.println("Padre: " + padre);
         System.out.println("El nuevo elemento será de tipo " + tipoHijo.getDescripcion().toUpperCase()
                 + " (un " + padre.getTipo().getDescripcion().toLowerCase() + " solo contiene "
-                + tipoHijo.getDescripcion().toLowerCase() + "s).");
+                + tipoHijo.getPlural() + ").");
         String codigo = consola.leerTexto("Código del nuevo elemento: ");
         String nombre = consola.leerTexto("Nombre: ");
         String descripcion = consola.leerOpcional("Descripción (opcional): ");
@@ -168,7 +168,14 @@ public class MenuJudicial {
     private void eliminarElemento() {
         String codigo = consola.leerTexto("Código del elemento a eliminar: ");
         ElementoJudicial e = sistema.obtenerElemento(codigo);
-        System.out.println("Elemento: " + e + " - hijos: " + sistema.hijosDe(e.getCodigo()).size());
+        int hijos = sistema.hijosDe(e.getCodigo()).size();
+        System.out.println("Elemento: " + e + " - hijos: " + hijos);
+        if (hijos > 0) {
+            System.out.println("No se puede eliminar: tiene " + hijos + " elemento(s) dependiente(s).");
+            System.out.println("Política del sistema: solo se eliminan elementos sin dependientes, para no perder");
+            System.out.println("piezas del archivo judicial. Elimine o traslade primero sus hijos.");
+            return;
+        }
         if (!consola.confirmar("¿Confirma la eliminación?")) {
             System.out.println("No se eliminó nada.");
             return;
