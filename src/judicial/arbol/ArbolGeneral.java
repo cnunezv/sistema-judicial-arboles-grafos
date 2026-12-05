@@ -1,7 +1,10 @@
 package judicial.arbol;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
+import java.util.function.Function;
 
 import judicial.modelo.Identificable;
 
@@ -161,6 +164,109 @@ public class ArbolGeneral<T extends Identificable> {
         }
         nodo.getPadre().quitarHijo(nodo);
         nuevoPadre.agregarHijo(nodo);
+    }
+
+    // ------------------------------------------------------------------ recorridos
+
+    /**
+     * Preorden (recorrido en profundidad): primero el nodo y después, de izquierda a derecha,
+     * cada uno de sus subárboles completos. Sale en el orden en que se lee un expediente:
+     * juzgado, su primer proceso con todo su contenido, luego el segundo proceso, etc.
+     */
+    public List<T> preorden() {
+        List<T> resultado = new ArrayList<>();
+        if (raiz != null) {
+            preorden(raiz, resultado);
+        }
+        return resultado;
+    }
+
+    private void preorden(NodoArbol<T> nodo, List<T> resultado) {
+        resultado.add(nodo.getDato());
+        for (NodoArbol<T> hijo : nodo.getHijos()) {
+            preorden(hijo, resultado);
+        }
+    }
+
+    /**
+     * Postorden: primero todos los hijos y al final el padre. Es el orden en que habría que
+     * archivar o eliminar: los documentos antes que sus actuaciones, éstas antes que el expediente.
+     */
+    public List<T> postorden() {
+        List<T> resultado = new ArrayList<>();
+        if (raiz != null) {
+            postorden(raiz, resultado);
+        }
+        return resultado;
+    }
+
+    private void postorden(NodoArbol<T> nodo, List<T> resultado) {
+        for (NodoArbol<T> hijo : nodo.getHijos()) {
+            postorden(hijo, resultado);
+        }
+        resultado.add(nodo.getDato());
+    }
+
+    /**
+     * Recorrido por niveles (en anchura): usa una cola. Sale primero la raíz, después todos los
+     * juzgados, después todos los procesos, y así. Cada lista del resultado es un nivel.
+     */
+    public List<List<T>> porNiveles() {
+        List<List<T>> niveles = new ArrayList<>();
+        if (raiz == null) {
+            return niveles;
+        }
+        Queue<NodoArbol<T>> cola = new ArrayDeque<>();
+        cola.offer(raiz);
+        while (!cola.isEmpty()) {
+            int cantidadEnEsteNivel = cola.size();
+            List<T> nivel = new ArrayList<>();
+            for (int i = 0; i < cantidadEnEsteNivel; i++) {
+                NodoArbol<T> actual = cola.poll();
+                nivel.add(actual.getDato());
+                for (NodoArbol<T> hijo : actual.getHijos()) {
+                    cola.offer(hijo);
+                }
+            }
+            niveles.add(nivel);
+        }
+        return niveles;
+    }
+
+    /** Camino desde la raíz hasta el nodo, subiendo por las referencias al padre. */
+    public List<T> rutaDesdeRaiz(String codigo) {
+        List<T> ruta = new ArrayList<>();
+        for (NodoArbol<T> n = buscarObligatorio(codigo); n != null; n = n.getPadre()) {
+            ruta.add(0, n.getDato());
+        }
+        return ruta;
+    }
+
+    // ------------------------------------------------------------------ representación visual
+
+    /** Dibuja el árbol en texto con líneas ├── └── │, empezando en la raíz. */
+    public String dibujar(Function<T, String> etiqueta) {
+        return raiz == null ? "(árbol vacío)" : dibujar(raiz.getDato().getCodigo(), etiqueta);
+    }
+
+    /** Dibuja solo el subárbol que empieza en el código dado. */
+    public String dibujar(String codigo, Function<T, String> etiqueta) {
+        NodoArbol<T> inicio = buscarObligatorio(codigo);
+        StringBuilder sb = new StringBuilder(etiqueta.apply(inicio.getDato())).append('\n');
+        List<NodoArbol<T>> hijos = inicio.getHijos();
+        for (int i = 0; i < hijos.size(); i++) {
+            dibujar(hijos.get(i), "", i == hijos.size() - 1, etiqueta, sb);
+        }
+        return sb.toString();
+    }
+
+    private void dibujar(NodoArbol<T> nodo, String prefijo, boolean esUltimo, Function<T, String> etiqueta, StringBuilder sb) {
+        sb.append(prefijo).append(esUltimo ? "└── " : "├── ").append(etiqueta.apply(nodo.getDato())).append('\n');
+        String prefijoHijos = prefijo + (esUltimo ? "    " : "│   ");
+        List<NodoArbol<T>> hijos = nodo.getHijos();
+        for (int i = 0; i < hijos.size(); i++) {
+            dibujar(hijos.get(i), prefijoHijos, i == hijos.size() - 1, etiqueta, sb);
+        }
     }
 
     // ------------------------------------------------------------------ datos generales
