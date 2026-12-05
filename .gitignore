@@ -1,0 +1,6 @@
+out/
+*.class
+fuentes.txt
+.vscode/
+.idea/
+*.iml
