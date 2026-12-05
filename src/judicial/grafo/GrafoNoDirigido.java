@@ -3,6 +3,7 @@ package judicial.grafo;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -194,6 +195,66 @@ public class GrafoNoDirigido<T extends Vinculable> {
                 dfs(vecino, visitados, orden);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ problemas sobre la red
+
+    /**
+     * Ruta más corta (en cantidad de vínculos) entre dos vértices, usando BFS.
+     * Como BFS visita por niveles, la primera vez que llega al destino lo hace por el camino
+     * con menos saltos. El mapa anterior guarda desde qué vértice se llegó a cada uno, y al final
+     * se reconstruye el camino del destino hacia el origen.
+     * Retorna una lista vacía si no existe ningún camino.
+     */
+    public List<T> rutaMasCorta(String codigoOrigen, String codigoDestino) {
+        T origen = obtener(codigoOrigen);
+        T destino = obtener(codigoDestino);
+        Map<T, T> anterior = new HashMap<>();
+        Set<T> visitados = new HashSet<>();
+        Queue<T> cola = new ArrayDeque<>();
+        visitados.add(origen);
+        cola.offer(origen);
+        while (!cola.isEmpty()) {
+            T actual = cola.poll();
+            if (actual.equals(destino)) {
+                List<T> ruta = new ArrayList<>();
+                for (T paso = destino; paso != null; paso = anterior.get(paso)) {
+                    ruta.add(0, paso);
+                }
+                return ruta;
+            }
+            for (Arista<T> arista : adyacencias.get(actual)) {
+                T vecino = arista.getDestino();
+                if (!visitados.contains(vecino)) {
+                    visitados.add(vecino);
+                    anterior.put(vecino, actual);
+                    cola.offer(vecino);
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    public boolean existeCamino(String codigoOrigen, String codigoDestino) {
+        return !rutaMasCorta(codigoOrigen, codigoDestino).isEmpty();
+    }
+
+    /**
+     * Componentes conexos: grupos de vértices que están vinculados entre sí, directa o
+     * indirectamente. Se lanza un DFS desde cada vértice que todavía no se haya visitado;
+     * todo lo que alcanza ese DFS forma un grupo.
+     */
+    public List<List<T>> componentesConexos() {
+        List<List<T>> componentes = new ArrayList<>();
+        Set<T> visitados = new HashSet<>();
+        for (T vertice : adyacencias.keySet()) {
+            if (!visitados.contains(vertice)) {
+                List<T> grupo = new ArrayList<>();
+                dfs(vertice, visitados, grupo);
+                componentes.add(grupo);
+            }
+        }
+        return componentes;
     }
 
     // ------------------------------------------------------------------ datos generales
