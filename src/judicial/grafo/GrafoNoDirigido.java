@@ -1,10 +1,14 @@
 package judicial.grafo;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 
 import judicial.modelo.TipoVinculo;
 import judicial.modelo.Vinculable;
@@ -130,6 +134,40 @@ public class GrafoNoDirigido<T extends Vinculable> {
     /** Grado = número de vínculos del vértice. En un grafo no dirigido no hay entrada ni salida. */
     public int grado(String codigo) {
         return adyacencias.get(obtener(codigo)).size();
+    }
+
+    // ------------------------------------------------------------------ recorrido BFS
+
+    /**
+     * Búsqueda en anchura (BFS) desde un vértice.
+     * Usa una COLA: primero salen todos los vecinos directos (nivel 1), después los vecinos de
+     * esos vecinos (nivel 2), etc. El conjunto visitados evita repetir vértices cuando hay ciclos.
+     * Retorna una lista por nivel; el nivel 0 es el vértice inicial.
+     */
+    public List<List<T>> bfs(String codigoInicio) {
+        T inicio = obtener(codigoInicio);
+        List<List<T>> niveles = new ArrayList<>();
+        Set<T> visitados = new HashSet<>();
+        Queue<T> cola = new ArrayDeque<>();
+        visitados.add(inicio);
+        cola.offer(inicio);
+        while (!cola.isEmpty()) {
+            int cantidadEnEsteNivel = cola.size();
+            List<T> nivel = new ArrayList<>();
+            for (int i = 0; i < cantidadEnEsteNivel; i++) {
+                T actual = cola.poll();
+                nivel.add(actual);
+                for (Arista<T> arista : adyacencias.get(actual)) {
+                    T vecino = arista.getDestino();
+                    if (!visitados.contains(vecino)) {
+                        visitados.add(vecino);   // se marca al encolar para no encolarlo dos veces
+                        cola.offer(vecino);
+                    }
+                }
+            }
+            niveles.add(nivel);
+        }
+        return niveles;
     }
 
     // ------------------------------------------------------------------ datos generales
