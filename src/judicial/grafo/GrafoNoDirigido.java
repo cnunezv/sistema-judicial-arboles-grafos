@@ -170,6 +170,32 @@ public class GrafoNoDirigido<T extends Vinculable> {
         return niveles;
     }
 
+    // ------------------------------------------------------------------ recorrido DFS
+
+    /**
+     * Búsqueda en profundidad (DFS) desde un vértice, con recursividad.
+     * Desde cada vértice se entra al primer vecino no visitado y se sigue avanzando por esa rama
+     * hasta que no hay más vecinos nuevos; solo entonces se regresa (la pila de llamadas hace el
+     * papel de la pila) y se prueba con el siguiente vecino.
+     */
+    public List<T> dfs(String codigoInicio) {
+        T inicio = obtener(codigoInicio);
+        List<T> orden = new ArrayList<>();
+        dfs(inicio, new HashSet<>(), orden);
+        return orden;
+    }
+
+    private void dfs(T actual, Set<T> visitados, List<T> orden) {
+        visitados.add(actual);
+        orden.add(actual);
+        for (Arista<T> arista : adyacencias.get(actual)) {
+            T vecino = arista.getDestino();
+            if (!visitados.contains(vecino)) {
+                dfs(vecino, visitados, orden);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ datos generales
 
     public List<T> vertices() {
