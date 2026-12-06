@@ -58,6 +58,14 @@ java -cp out judicial.pruebas.PruebasSistema    # pruebas
 
 En VS Code basta con abrir la carpeta y usar **Run** sobre `Main.java`.
 
+## Video de sustentación
+
+https://youtu.be/t1d12B-NNcA
+
+## Informe
+
+[Informe del proyecto (PDF)](docs/Informe_U4_Sistema_Judicial.pdf)
+
 ## Diagramas
 
 Jerarquía judicial (datos de prueba):
